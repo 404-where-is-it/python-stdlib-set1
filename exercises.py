@@ -1,5 +1,15 @@
+import datetime
+import itertools
+import math
+import os
+import json
+import re
+import collections
 
-def file_exists(path):
+import requests
+
+
+def file_exists(path: str) -> bool:
     """ Проверяет существует ли файл
 
     Аргументы:
@@ -12,7 +22,7 @@ def file_exists(path):
         - используйте функию isfile или exists из модуля os.path
         - авторское решение занимает 27 символов
     """
-    pass
+    return os.path.exists(path)
 
 def combinations(colors, k):
     """ Вернуть список всех сочетаний из списка colors по k
@@ -32,7 +42,7 @@ def combinations(colors, k):
         - использовать библиотеку itertools
         - авторское решение занимает 53 символа
     """
-    pass
+    return list(itertools.combinations(colors, k))
 
 def days_between(dstr1, dstr2):
     """ Вычисляет количество дней между двумя датами
@@ -48,7 +58,11 @@ def days_between(dstr1, dstr2):
         - используйте модуль datetime
         - авторское решение занимает 67 символов
     """
-    pass
+
+    d1 = datetime.datetime.strptime(dstr1, '%Y-%m-%d')
+    d2 = datetime.datetime.strptime(dstr2, '%Y-%m-%d')
+    delta = d2 - d1
+    return delta.days
 
 def get_current_week(day, month, year):
     """ Получить номер недели в году для заданной даты в ISO-формате
@@ -67,7 +81,10 @@ def get_current_week(day, month, year):
           (обратите внимание, что в этом формате номер недели для 1 января 2006 равен 52)
         - авторское решение занимает 74 символа
     """
-    pass
+    # получаем такой объект datetime.IsoCalendarDate(year=2020, week=28, weekday=7)
+    iso_cal = datetime.date(year, month, day).isocalendar()
+    week = iso_cal[1]
+    return week
 
 def deg2rad(degree):
     """ Перевести градусы в радианы
@@ -83,7 +100,7 @@ def deg2rad(degree):
         - авторское решение занимает 20 символов
 
     """
-    pass
+    return degree / 180 * math.pi
 
 def discriminant_sqrt(a, b, c):
     """ Вычислить корень из дискриминанта квадратного уравнения.
@@ -106,7 +123,11 @@ def discriminant_sqrt(a, b, c):
         - авторское решение занимает 65 символов
 
     """
-    pass
+    discriminant = b**2 - 4 * a * c
+    if discriminant < 0:
+        return math.nan
+    else:
+        return math.sqrt(discriminant)
 
 def popular_letters(s):
     """ В заданной строке `s` определить три самых используемых символа. Вернуть список из символов в порядке убывания
@@ -119,6 +140,7 @@ def popular_letters(s):
 
     Пример:
     >>> popular_letters("baaaaccddd")
+
     ['a', 'd', 'c']
 
     Указания:
@@ -126,7 +148,11 @@ def popular_letters(s):
         - воспользоваться библиотекой collections.Counter
         - авторское решение занимает 49 символов
     """
-    pass
+    letters_and_counts = collections.Counter(s).most_common(3)
+    # выглядит так: [('a', 4), ('d', 3), (c, '2')\
+    # print(res)
+
+    return [letter for letter, count in letters_and_counts]
 
 def json_write(dictionary, file):
     """ Записать в файл file словарь dictionary с отсортированными в алфавитном порядке ключами
@@ -139,7 +165,8 @@ def json_write(dictionary, file):
         - обратить внимание на аргументы метода json.dumps
         - авторское решение занимает 3 строки
     """
-    pass
+    with open(file, 'w') as f:
+        json.dump(dictionary, f, sort_keys=True)
 
 def replacer(text, pattern):
     """ Заменить все слова в строке `text`, которые содержат паттерн `pattern` на `***`, и вернуть результат.
@@ -163,7 +190,20 @@ def replacer(text, pattern):
         - обратить внимание на r- и f-строки
         - авторское решение занимает 47 символов
     """
-    pass
+
+    # r -- сырая строка
+    # тут применяются шаблоны
+    # \b -- bound -- граница. типа пробел, запятая, точка
+    # \w* -- word -- по сути слово. а именно, буквы и цифры
+    # звёздочка означает, что их может быть сколько угодно
+
+    # то есть ищем в нашем тексте следующий паттерн:
+    # пробел, начинается слово, pattern, продолжается слово, пробел
+
+    # sub принимает шаблон, по которому заменять и заменяет всё в text на ***. причём
+    # если под шаблон подходит всё слово, то заменяется всё слово!
+    return re.sub(rf'\b\w*{pattern}\w*\b', '***', text)
+
 
 def is_holiday(date, countrycode='RU'):
     """ Проверить, является ли день `date` в стране `countrycode` праздничным с помощью api
@@ -190,13 +230,32 @@ def is_holiday(date, countrycode='RU'):
         - обработать ответ можно с помощью json
         - авторское решение составляет 2 строки
     """
-    pass
+    year = datetime.datetime.strptime(date, '%Y-%m-%d').year
+    holidays = requests.get(f'https://date.nager.at/api/v3/PublicHolidays/{year}/{countrycode}').json()
+    #print(holidays)
+    ''' holidays выглядит так:
+    {
+        "date": "2020-01-01"
+        "name": "New_Year"
+        "countrycode": 'RU
+    }
+    {
+         другой праздник c теми же свойствами типа date, name, ...
+    }
+    {
+        ещё 1 праздник
+    }
+    
+    '''
+
+    # среди всех праздников ищем те, у которых свойство "date" == нашей исходной дате
+    return any([hol['date'] == date for hol in holidays])
     
 if __name__=="__main__":
-    print( file_exists('exersises.py') )
-    print( combinations(['white', 'green', 'blue', 'red'], 3) ) 
+    print( file_exists('exercises.py') )
+    print( combinations(['white', 'green', 'blue', 'red'], 3) )
     print( days_between('2011-11-11', '2012-12-12') ) # 397
-    print( get_current_week(12, 7, 2020) ) # 28
+    print( get_current_week(1, 1, 2006) ) # 28
     print( deg2rad(180) ) # 3.1415...
     print( discriminant_sqrt(4, 5, 1) ) # 3.0
     print( popular_letters("baaaaccddd") ) # ['a', 'd', 'c']
